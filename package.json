@@ -1,0 +1,17 @@
+{
+  "name": "liquid-glass-native",
+  "version": "0.1.0",
+  "description": "Liquid glass components for React Native on Android, drawn by a native AGSL lens. A port of Liquid Glass UI.",
+  "main": "index.ts",
+  "types": "index.ts",
+  "files": ["index.ts", "src", "android/src", "android/build.gradle", "expo-module.config.json", "LICENSE", "README.md"],
+  "keywords": ["react-native", "expo", "android", "liquid-glass", "glass", "agsl", "shader", "ui"],
+  "license": "MIT",
+  "repository": "github:mahiatlinux/liquid-glass-native",
+  "peerDependencies": {
+    "expo": ">=57",
+    "react": ">=19",
+    "react-native": ">=0.86",
+    "react-native-safe-area-context": ">=5"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Liquid Glass",
+    "slug": "liquid-glass-native-example",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["android"],
+    "experiments": { "tsconfigPaths": false },
+    "android": { "package": "com.liquidglassnative.example" }
+  }
+}
