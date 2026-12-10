@@ -440,7 +440,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
   fun setDisabled(value: Boolean) {
     if (disabled == value) return
     disabled = value
-    if (value) release(true)
+    if (value) letGo()
     wake()
   }
 
@@ -507,9 +507,14 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     resolveBackdrop()
     aroundDue = true
     refresh()
+    // A press held from JS went on while the view was away.
+    if (pressedProp) wake()
   }
 
   override fun onDetachedFromWindow() {
+    // A screen that is covered leaves the window, often in the middle of the press that opened the
+    // next one, and comes back as it was left: the glass goes to rest now, or it would come back lit.
+    letGo()
     viewTreeObserver.removeOnPreDrawListener(this)
     registry.removeAll { it.get() == null || it.get() === this }
     layerOf = null
@@ -518,6 +523,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     removeCallbacks(graceTimer)
     removeCallbacks(takeAround)
     aroundPosted = false
+    settle()
     backdrop = null
     melt.valid = false
     if (Build.VERSION.SDK_INT >= 29) {
@@ -557,10 +563,13 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     // A press belongs to the innermost glass under it: a button on a card lights up, the card
     // does not. The children are asked first, and one that takes the press says so.
     if (!watching || event.actionMasked != MotionEvent.ACTION_DOWN) {
-      if (watching) watch(event)
+      // (A press that has begun is followed to its end, also by glass that stopped answering meanwhile.)
+      if (watching || touching) watch(event)
       return super.dispatchTouchEvent(event)
     }
     val handled = super.dispatchTouchEvent(event)
+    // A touch nothing here takes is not followed by its release: it is no press.
+    if (!handled) return false
     if (claimed != event.downTime || driver == TRAVEL) {
       if (driver != TRAVEL) claimed = event.downTime
       watch(event)
@@ -622,17 +631,23 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
           return
         }
         if (touching) onGlassPress(mapOf("down" to false, "x" to event.x / density, "y" to event.y / density))
-        release(false)
+        release()
         wake()
       }
     }
   }
 
-  private fun release(still: Boolean) {
+  private fun release() {
     touching = false
     pulling = false
     flashHeld = pressedProp
-    if (still && driver == TRAVEL) lensUp(true)
+  }
+
+  /** Ends a press whose release will not come: the view is going away, or stops answering. */
+  private fun letGo() {
+    if (driver == TRAVEL) lensUp(true)
+    else if (touching) onGlassPress(mapOf("down" to false, "x" to -1f, "y" to -1f))
+    release()
   }
 
   /** Whether a point of the view (px) lies on the glass: its body, or a blob melted into it. */
@@ -1320,8 +1335,10 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     colorT = 1f
     light.set(0f)
     glow.set(0f)
+    glowSpread.set(0f)
     flashHold = 0f
     flashLevel = 0f
+    flashHeld = pressedProp
     pullX.set(0f)
     pullY.set(0f)
     driftX = 0f
@@ -1331,6 +1348,10 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     touching = false
     pulling = false
     if (driver == TRAVEL) {
+      holdPending = false
+      dragX = null
+      dragY = null
+      wasTraveling = false
       target = boxOf(selected)
       stopLens()
     }
