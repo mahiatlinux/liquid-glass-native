@@ -49,7 +49,7 @@ const android = Platform.OS === 'android';
 export const NativeGlassView: ComponentType<NativeGlassProps> | null = android ? requireNativeView('LiquidGlass', 'GlassView') : null;
 export const NativeGlassBackdrop: ComponentType<ViewProps & { ref?: Ref<unknown> }> | null = android ? requireNativeView('LiquidGlass', 'GlassBackdropView') : null;
 
-export const NativeGlassEdge: ComponentType<ViewProps & { radius: number; line: number; colors: number[] }> | null = android ? requireNativeView('LiquidGlass', 'GlassEdgeView') : null;
+export const NativeGlassEdge: ComponentType<ViewProps & { radius: number; line: number; sheen: number; colors: number[] }> | null = android ? requireNativeView('LiquidGlass', 'GlassEdgeView') : null;
 
 export const NativeGlassPage: ComponentType<ViewProps & { ref?: Ref<NativeGlassPageRef>; pageTag?: number | null }> | null = android ? requireNativeView('LiquidGlass', 'GlassPageView') : null;
 

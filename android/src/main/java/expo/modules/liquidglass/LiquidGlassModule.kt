@@ -21,6 +21,7 @@ class LiquidGlassModule : Module() {
 
       Prop("radius") { view: GlassEdgeView, radius: Float -> view.radius = radius }
       Prop("line") { view: GlassEdgeView, line: Float -> view.line = line }
+      Prop("sheen") { view: GlassEdgeView, sheen: Float -> view.sheen = sheen }
       Prop("colors") { view: GlassEdgeView, colors: List<Double> ->
         view.topLight = colors.getOrElse(0) { 0.0 }.toLong().toInt()
         view.sideLight = colors.getOrElse(1) { 0.0 }.toLong().toInt()
