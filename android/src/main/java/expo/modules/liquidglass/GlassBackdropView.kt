@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RenderNode
 import android.os.Build
+import android.view.View
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
 
@@ -24,8 +25,17 @@ class GlassBackdropView(context: Context, appContext: AppContext) : ExpoView(con
   internal var recordings = 0
     private set
 
+  /** Counts what has changed inside: anything drawn again, moved or scrolled. */
+  internal var changes = 0
+    private set
+
   internal val ready: Boolean
     get() = Build.VERSION.SDK_INT >= 29 && isAttachedToWindow && contentNode?.hasDisplayList() == true
+
+  override fun onDescendantInvalidated(child: View, target: View) {
+    changes++
+    super.onDescendantInvalidated(child, target)
+  }
 
   override fun dispatchDraw(canvas: Canvas) {
     val node = contentNode

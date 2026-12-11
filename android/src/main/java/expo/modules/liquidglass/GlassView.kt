@@ -202,6 +202,8 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
   private val lastToScope = FloatArray(9)
   private var scopeSampling = false
   private var seenScope = -1
+  private var seenChanges = -1
+  private var seenScopeChanges = -1
   private val lastToBackdrop = FloatArray(9)
   private val scratch = FloatArray(9)
   private val mine = Matrix()
@@ -1448,10 +1450,16 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
           invalidate()
         }
       }
-      // What lies behind may have changed without this view knowing (a list scrolled under it):
+      // What lies behind can change without this view being drawn again (a list scrolled under it):
       // a property that changes marks the layer as needing to be drawn again on this frame.
-      flip = !flip
-      node.setCameraDistance(if (flip) 1281f else 1280f)
+      val scope = if (scopeSampling) backdrop else null
+      val scopeChanges = scope?.changes ?: -1
+      if (source.isDirty || scope?.isDirty == true || seenChanges != source.changes || seenScopeChanges != scopeChanges) {
+        seenChanges = source.changes
+        seenScopeChanges = scopeChanges
+        flip = !flip
+        node.setCameraDistance(if (flip) 1281f else 1280f)
+      }
     } else if (sampling) {
       sampling = false
       invalidate()
