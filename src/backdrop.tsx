@@ -76,20 +76,31 @@ export function GlassStage({ behind, children, style, behindStyle }: { behind: R
 }
 
 /** The page glass sits on: whether it is dark, and its colour (what glass shows where nothing is behind it). */
-export type GlassTheme = { dark: boolean; surface: string };
+export type GlassTheme = { dark: boolean; surface: string; melt: boolean; swell: number };
 const ThemeContext = createContext<GlassTheme | null>(null);
 
+export type GlassProviderProps = {
+  dark?: boolean;
+  surface?: string;
+  melt?: boolean;
+  swell?: number;
+  children?: ReactNode;
+};
+
 /** Tells the glass under it about the page: `<GlassProvider dark surface="#0B0B0F">`. Default: the system's scheme, white or black. */
-export function GlassProvider({ dark, surface, children }: { dark?: boolean; surface?: string; children?: ReactNode }) {
+export function GlassProvider({ dark, surface, melt, swell, children }: GlassProviderProps) {
   const scheme = useColorScheme();
   const outer = useContext(ThemeContext);
   const isDark = dark ?? outer?.dark ?? scheme === 'dark';
-  const value = useMemo(() => ({ dark: isDark, surface: surface ?? outer?.surface ?? (isDark ? '#000000' : '#ffffff') }), [isDark, surface, outer?.surface]);
+  const page = surface ?? outer?.surface ?? (isDark ? '#000000' : '#ffffff');
+  const melts = melt ?? outer?.melt ?? true;
+  const swells = swell ?? outer?.swell ?? 1;
+  const value = useMemo(() => ({ dark: isDark, surface: page, melt: melts, swell: swells }), [isDark, page, melts, swells]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useGlassTheme(): GlassTheme {
   const scheme = useColorScheme();
   const theme = useContext(ThemeContext);
-  return theme ?? { dark: scheme === 'dark', surface: scheme === 'dark' ? '#000000' : '#ffffff' };
+  return theme ?? { dark: scheme === 'dark', surface: scheme === 'dark' ? '#000000' : '#ffffff', melt: true, swell: 1 };
 }

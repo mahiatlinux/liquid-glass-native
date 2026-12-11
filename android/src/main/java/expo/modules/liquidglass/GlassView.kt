@@ -170,6 +170,8 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
   private var touchSwell = true
   private var pullable = true
   private var button = true
+  private var melts = true
+  private var swellBy = 1f
   private var interactive = true
   private var bendContent = true
   private var dropletMode = 0
@@ -364,6 +366,8 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     touchSwell = b("touchSwell", true)
     pullable = b("pull", driver == LAYER) && (driver != LAYER || swell)
     button = b("button", driver == LAYER && swell)
+    melts = b("melt", true)
+    swellBy = clampTo(f("swellBy") ?: 1f, 0f, 1f)
     interactive = b("interactive", driver != FRAME)
     bendContent = b("bendContent", true)
     dropletMode = when (config["droplet"]) {
@@ -779,6 +783,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     get() = dropletMode != 0 && dropCount > 1
 
   private fun maxScale() = 1f + (2f * Swell.MAX_GROW_PX * density) / max(width.toFloat(), 1f)
+  private fun swelled(scale: Float) = 1f + (min(scale, maxScale()) - 1f) * swellBy
 
   private fun playNod() {
     nodDue = false
@@ -800,7 +805,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     val hov = if (swell && (hovered || greeting || nodding)) 1f else 0f
     // (A finger that holds the glass to pull it keeps it pressed outside it too.)
     val down = swell && (pressed || greeting)
-    val goal = if (down) min(Swell.PRESS_SCALE, maxScale()) else if (hov > 0f) min(Swell.HOVER_SCALE, maxScale()) else 1f
+    val goal = if (down) swelled(Swell.PRESS_SCALE) else if (hov > 0f) swelled(Swell.HOVER_SCALE) else 1f
     val a = press.step(if (down) 1f else 0f, Springs.press, dt)
     val b = growX.step(hov, Springs.hoverX, dt)
     val c = growY.step(hov, Springs.hoverY, dt)
@@ -820,7 +825,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     bend = clamp01(bend + ((if (greeting) 1f else 0f) - bend) * min(1f, dt * (if (greeting) Swell.BEND_IN else Swell.BEND_OUT)))
     if (!greeting && bend < 0.004f) bend = 0f
     bendFrom = clamp01(bendFrom + (hov - bendFrom) * min(1f, dt * (if (hov > bendFrom) Swell.BEND_EVEN else Swell.BEND_BACK)))
-    val by = bend * Swell.BEND_AMOUNT * 2f * Swell.HOVER_GROW
+    val by = bend * Swell.BEND_AMOUNT * 2f * Swell.HOVER_GROW * swellBy
     if (bend > 0f) {
       bendX = 1f + (by * (growX.x - bendFrom) * height) / max(width.toFloat(), 1f)
       bendY = 1f + by * (growY.x - bendFrom)
@@ -841,8 +846,8 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     val o = tune
     val p = clampTo(press.x, -0.12f, 1.15f)
     val s = max(0.5f, scale.x)
-    val k = lerp(1f, min(Swell.PRESS_SCALE, maxScale()), p) / s
-    val grow = (h * Swell.HOVER_GROW) / s
+    val k = lerp(1f, swelled(Swell.PRESS_SCALE), p) / s
+    val grow = (h * Swell.HOVER_GROW * swellBy) / s
     val isRow = row
     val t = if (hasDroplet) clampTo(drop.x, 0f, if (isRow) 1.2f else 1.06f) else 0f
     // A row: the body ends as far before the first droplet as the droplets are from each other.
@@ -866,7 +871,7 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
     val even = px == 1f && py == 1f
     val most = if (even) 0f else if (max(w, h) / density <= Pull.SMALL_UNTIL) Pull.SMALL_STRETCH_MAX else Pull.STRETCH_MAX
     // A button also keeps room for its side of a bridge to glass it melts into (cohesion).
-    val meltRoom = if (swell) (ceil(Cohesion.softness(h / density) / 4f) + 3f) * density else 0f
+    val meltRoom = if (swell && melts) (ceil(Cohesion.softness(h / density) / 4f) + 3f) * density else 0f
     val cast = (o.shadow ?: 1f) > 0f
     val softly = (if (swell) 34f else 34f * 0.6f) * max(0.05f, o.shadowSoftness ?: 1f) * 1.5f
     val below = ((if (swell) 22f else 22f * 0.5f) * max(0f, o.shadowOffset ?: 1f) * 1.6f + softly) / DESIGN_HEIGHT
@@ -1541,11 +1546,11 @@ class GlassView(context: Context, appContext: AppContext) : ExpoView(context, ap
   private fun cohere(): Boolean {
     val a = melt
     var count = 0
-    if (a.valid) {
+    if (a.valid && melts) {
       val found = ArrayList<Triple<GlassView, Float, FloatArray>>()
       for (ref in registry) {
         val other = ref.get() ?: continue
-        if (other === this || !other.button || !other.hasLens || !other.melt.valid || !other.isShown) continue
+        if (other === this || !other.button || !other.melts || !other.hasLens || !other.melt.valid || !other.isShown) continue
         if (other.rootView !== rootView || other.layer() !== layer() || isAncestorOf(other) || other.isAncestorOf(this)) continue
         val b = other.melt
         val soft = Cohesion.softness(min(a.rest, b.rest) / density) * density

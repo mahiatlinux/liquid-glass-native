@@ -1,7 +1,7 @@
 // Liquid Glass for React Native — glass components drawn by a native lens.
 //
 // A port of Liquid Glass UI by Bilal Abdullah Gürşen (MIT, https://github.com/bilalgursen/liquid-glass).
-export { GlassBackdrop, GlassScope, GlassStage, GlassProvider, useGlassBackdrop, useGlassTheme, type GlassBackdropHandle, type GlassTheme } from './src/backdrop';
+export { GlassBackdrop, GlassScope, GlassStage, GlassProvider, useGlassBackdrop, useGlassTheme, type GlassBackdropHandle, type GlassTheme, type GlassProviderProps } from './src/backdrop';
 export { GlassRoot, GlassPortal, useHasGlassRoot } from './src/portal';
 export { GlassFrameView, type GlassFrameViewProps, type GlassFrameRef } from './src/glass-frame';
 export { GlassLayer, GlassDrop, GlassSwap, GlassReveal, GLASS_REVEAL, useGlassTempo, useGlassTone, type GlassLayerProps, type GlassLayerRef, type GlassMaterial, type GlassDroplet, type GlassOptics } from './src/glass-layer';

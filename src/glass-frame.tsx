@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, type Ref } from 'react';
 import { View, type NativeSyntheticEvent, type ViewProps } from 'react-native';
 
-import { useBackdropTag, type GlassBackdropHandle } from './backdrop';
+import { useBackdropTag, useGlassTheme, type GlassBackdropHandle } from './backdrop';
 import type { GlassFrame } from './engine';
 import { NativeGlassView, type NativeGlassRef } from './native';
 import { cleared } from './page';
@@ -61,7 +61,8 @@ const refused = (error: unknown) => {
 export function GlassFrameView({ ref, frame = null, button = false, pull = false, interactive = false, under = 0, backdrop, held, disabled, pointerEvents, onGlassPress, children, ...rest }: GlassFrameViewProps) {
   const tag = useBackdropTag(backdrop);
   const native = useRef<NativeGlassRef>(null);
-  const config = useMemo(() => ({ driver: 'frame', button, pull, interactive, under, pointerEvents }), [button, pull, interactive, under, pointerEvents]);
+  const { melt } = useGlassTheme();
+  const config = useMemo(() => ({ driver: 'frame', button, melt, pull, interactive, under, pointerEvents }), [button, melt, pull, interactive, under, pointerEvents]);
   const shape = useMemo(() => cleared(frame), [frame]);
   const handle = useMemo<GlassFrameRef>(
     () => ({

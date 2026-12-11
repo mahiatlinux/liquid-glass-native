@@ -12,7 +12,7 @@
 import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
-import { GlassBackdrop, GlassProvider, GlassScope, useGlassBackdrop, useGlassTheme } from './backdrop';
+import { GlassBackdrop, GlassProvider, GlassScope, useGlassBackdrop, useGlassTheme, type GlassProviderProps } from './backdrop';
 import { NativeGlassPage, type NativeGlassPageRef } from './native';
 import { setPage } from './page';
 
@@ -77,11 +77,11 @@ function Page({ tag }: { tag: number | null }) {
 }
 
 /** Once, around the app: tells glass about the page (`dark`, `surface`) and holds the layer that opens over it. */
-export function GlassRoot({ dark, surface, children }: { dark?: boolean; surface?: string; children?: ReactNode }) {
+export function GlassRoot({ dark, surface, melt, swell, children }: GlassProviderProps) {
   const [store] = useState(createStore);
   const handle = useGlassBackdrop();
   return (
-    <GlassProvider dark={dark} surface={surface}>
+    <GlassProvider dark={dark} surface={surface} melt={melt} swell={swell}>
       <PortalContext.Provider value={store}>
         <View style={styles.fill}>
           <GlassBackdrop handle={handle} style={styles.fill}>
@@ -111,11 +111,11 @@ export function GlassPortal({ children }: { children?: ReactNode }) {
   const [key] = useState(() => ++keys);
   const node = useMemo(
     () => (
-      <GlassProvider dark={theme.dark} surface={theme.surface}>
+      <GlassProvider dark={theme.dark} surface={theme.surface} melt={theme.melt} swell={theme.swell}>
         {children}
       </GlassProvider>
     ),
-    [children, theme.dark, theme.surface],
+    [children, theme.dark, theme.surface, theme.melt, theme.swell],
   );
   useEffect(() => {
     store?.set(key, node);

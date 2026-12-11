@@ -88,6 +88,12 @@ Every component is ported, with these changes:
 - The slide's track swells approximately, and its shimmer moves in steps.
 - A popup and its control are one lens, without the mirror of their surroundings on the rim.
 
+## Buttons that stand close
+
+Buttons near each other melt together. They also swell under a press, by up to 6 px a side, so a tight row can
+end up touching. `<GlassRoot melt={false} swell={0.5}>` keeps them apart across the app and halves the swell.
+`GlassProvider` takes the same props for one part of it.
+
 ## Performance
 
 On a Galaxy S24 FE (120 Hz) a select opens at 120 fps over a frosted sheet. What costs time is large glass over

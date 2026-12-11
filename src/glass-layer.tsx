@@ -311,6 +311,8 @@ export function GlassLayer({
       swell,
       pull,
       button: button ?? swell,
+      melt: theme.melt,
+      swellBy: theme.swell,
       interactive,
       droplet: places && places.length ? droplet : 'none',
       drops: places,
@@ -318,7 +320,7 @@ export function GlassLayer({
       optics: nativeOptics(optics),
       pointerEvents,
     }),
-    [material, look.color, look.tint, page, line, radius, corners, blur, live, swell, pull, button, interactive, droplet, places, restHeight, optics, pointerEvents],
+    [material, look.color, look.tint, page, line, radius, corners, blur, live, swell, pull, button, theme.melt, theme.swell, interactive, droplet, places, restHeight, optics, pointerEvents],
   );
 
   // A pulse plays when the value changes, never for the one the glass was mounted with.
